@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.services.db import get_db
 from backend.services import audit, whatsapp
+from backend.services.plans import allows_custom_prompt
 from backend.services.limiter import limiter
 from backend.routes.auth import get_current_user, require_non_staff
 from backend.models import Tenant
@@ -121,6 +122,19 @@ async def update_settings(
     tenant = result.scalar_one_or_none()
     if not tenant:
         return api_response(success=False, message="Clinic settings not found", status_code=404)
+
+    # Gate custom AI prompt & greeting customization to Growth and Custom plans.
+    if not allows_custom_prompt(getattr(tenant, "subscription", None)):
+        for prompt_field in ("system_prompt", "initial_greeting"):
+            if prompt_field in update_data:
+                incoming = (update_data[prompt_field] or "").strip()
+                existing_val = (getattr(tenant, prompt_field, None) or "").strip()
+                if incoming != existing_val:
+                    return api_response(
+                        success=False,
+                        message="Custom AI prompt and greeting require the Growth or Custom plan.",
+                        status_code=403,
+                    )
 
     for key, value in update_data.items():
         # Don't wipe the stored WhatsApp token when the field is left blank

@@ -24,6 +24,7 @@ from sqlalchemy import select
 from backend.services.db import get_sessionmaker
 from backend.services.job_lock import run_as_single_owner
 from backend.services.whatsapp import send_appointment_reminder, resolve_config
+from backend.services.plans import allows_whatsapp_reminders
 from backend.services import repository
 from backend.config.settings import settings
 from backend.models import Appointment, Tenant
@@ -52,6 +53,8 @@ async def _run_once():
             )
         )).all()
         for appt, tenant in rows:
+            if not allows_whatsapp_reminders(getattr(tenant, "subscription", None)):
+                continue  # automated WhatsApp reminders require Growth or Custom plan
             config = resolve_config(serialize_model(tenant))
             if not config:
                 continue  # this tenant has no WhatsApp configured

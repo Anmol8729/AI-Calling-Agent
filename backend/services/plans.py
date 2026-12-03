@@ -22,6 +22,8 @@ _UNASSIGNED_PLAN = {
     "included_numbers": 1,
     "included_staff": 1,
     "whatsapp_reminders": False,
+    "custom_prompt": False,
+    "funnel_analytics": False,
     "price_inr": None,
     "description": "Select Starter, Growth, or Custom to activate your AI receptionist.",
     "features": [],
@@ -35,6 +37,8 @@ PLANS = [
         "included_numbers": 1,
         "included_staff": 1,
         "whatsapp_reminders": False,
+        "custom_prompt": False,
+        "funnel_analytics": False,
         "price_inr": 7499,
         "description": "For solo doctors & small clinics getting started with 24/7 AI reception.",
         "features": [
@@ -53,6 +57,8 @@ PLANS = [
         "included_numbers": 2,
         "included_staff": 5,
         "whatsapp_reminders": True,
+        "custom_prompt": True,
+        "funnel_analytics": True,
         "popular": True,
         "price_inr": 15499,
         "description": "For busy multi-doctor clinics needing team access, multiple lines, and WhatsApp automation.",
@@ -72,6 +78,8 @@ PLANS = [
         "included_numbers": 10,
         "included_staff": 25,
         "whatsapp_reminders": True,
+        "custom_prompt": True,
+        "funnel_analytics": True,
         "is_custom": True,
         "price_inr": None,  # Negotiated per client
         "description": "Tailored call volume, custom integrations, and dedicated onboarding discussed with your team.",
@@ -158,3 +166,13 @@ def included_staff(subscription_key: Optional[str]) -> int:
 def allows_whatsapp_reminders(subscription_key: Optional[str]) -> bool:
     """True when the tenant's plan includes automated pre-appointment WhatsApp reminders."""
     return bool(get_plan(subscription_key).get("whatsapp_reminders", False))
+
+
+def allows_custom_prompt(subscription_key: Optional[str]) -> bool:
+    """True when the tenant's plan allows editing custom AI system prompt and greeting."""
+    return bool(get_plan(subscription_key).get("custom_prompt", False))
+
+
+def allows_funnel_analytics(subscription_key: Optional[str]) -> bool:
+    """True when the tenant's plan includes conversion funnel analytics."""
+    return bool(get_plan(subscription_key).get("funnel_analytics", False))

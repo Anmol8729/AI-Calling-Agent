@@ -6,6 +6,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.services.db import get_db
+from backend.services.plans import allows_funnel_analytics
 from backend.routes.auth import get_current_user
 from backend.models import CallLog, Appointment, Patient, User, PhoneNumber, Tenant
 from backend.utils.helpers import api_response, to_uuid
@@ -120,6 +121,7 @@ async def live_calls(
     clinic_id = to_uuid(current_user.get("clinic_id"))
     if clinic_id is None:
         return api_response(success=False, message="No clinic associated with user", status_code=400)
+
     rows = (await db.execute(
         select(CallLog)
         .where(CallLog.clinic_id == clinic_id, CallLog.status == "active")
@@ -146,6 +148,15 @@ async def funnel(
     clinic_id = to_uuid(current_user.get("clinic_id"))
     if clinic_id is None:
         return api_response(success=False, message="No clinic associated with user", status_code=400)
+
+    tenant = (await db.execute(select(Tenant.subscription).where(Tenant.id == clinic_id))).first()
+    plan_key = tenant[0] if tenant else "free"
+    if not allows_funnel_analytics(plan_key):
+        return api_response(
+            success=False,
+            message="Conversion funnel analytics require the Growth or Custom plan.",
+            status_code=403,
+        )
 
     period_days = 30
     since = datetime.utcnow() - timedelta(days=period_days)

@@ -69,11 +69,9 @@ class Settings(BaseSettings):
                 return cleaned
         return ""
 
-    # Monthly call-quota enforcement on inbound calls. OFF by default and
-    # fail-open (any error while checking -> the call is allowed). When ON, calls
-    # beyond a tenant's monthly allowance are answered with QUOTA_EXCEEDED_MESSAGE
-    # and ended.
-    ENFORCE_CALL_QUOTA: bool = os.getenv("ENFORCE_CALL_QUOTA", "false").lower() == "true"
+    # Monthly call-quota enforcement on inbound calls. ON by default so Starter
+    # (500) and Growth (1,200) monthly call limits are strictly enforced.
+    ENFORCE_CALL_QUOTA: bool = os.getenv("ENFORCE_CALL_QUOTA", "true").lower() == "true"
 
     # Read by the voice agent, declared here only so check_production_config() can
     # refuse to boot when it is set. It MUST be a declared field: pydantic-settings

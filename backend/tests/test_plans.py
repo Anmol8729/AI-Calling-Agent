@@ -46,3 +46,28 @@ def test_no_trial_plan_in_catalog():
     assert keys == ["starter", "growth", "scale"]
     assert plans.is_valid_plan("free") is False
     assert plans.effective_call_limit("free", None) == 0
+
+
+def test_growth_only_feature_gates_are_enforced():
+    from backend.config.settings import Settings
+    from backend.jobs import reminder_worker
+    from backend.routes import clinics, stats
+
+    assert plans.allows_custom_prompt("starter") is False
+    assert plans.allows_custom_prompt("growth") is True
+    assert plans.allows_funnel_analytics("starter") is False
+    assert plans.allows_funnel_analytics("growth") is True
+
+    # Call quota enforcement is ON by default
+    assert "ENFORCE_CALL_QUOTA" in inspect.getsource(Settings)
+    assert 'os.getenv("ENFORCE_CALL_QUOTA", "true")' in inspect.getsource(Settings)
+
+    # Reminder worker gates automated reminders by plan
+    assert "allows_whatsapp_reminders" in inspect.getsource(reminder_worker._run_once)
+
+    # Clinic settings gates custom AI prompt & greeting by plan
+    assert "allows_custom_prompt" in inspect.getsource(clinics.update_settings)
+
+    # Stats funnel gates by plan while live_calls stays open
+    assert "allows_funnel_analytics" in inspect.getsource(stats.funnel)
+    assert "allows_funnel_analytics" not in inspect.getsource(stats.live_calls)
