@@ -26,35 +26,73 @@ PLANS = [
         "key": "free",
         "name": "Trial",
         "monthly_call_limit": 50,
-        # Spend control: each DID costs real money (~Rs100 setup + Rs500/month).
-        # One is enough to evaluate the product end to end.
         "included_numbers": 1,
+        "included_staff": 1,
+        "whatsapp_reminders": False,
         "price_inr": 0,  # free trial
         "description": "Try the AI receptionist with a small monthly allowance.",
+        "features": [
+            "50 answered calls / month",
+            "1 connected phone number (BYON)",
+            "1 staff account",
+            "24/7 Hindi & English AI receptionist",
+            "Call transcripts & patient CRM",
+        ],
     },
     {
         "key": "starter",
         "name": "Starter",
-        "monthly_call_limit": 1000,
-        "included_numbers": 2,
-        "price_inr": None,  # TODO: set your price (INR / month)
-        "description": "Up to 1,000 answered calls per month.",
+        "monthly_call_limit": 500,
+        "included_numbers": 1,
+        "included_staff": 1,
+        "whatsapp_reminders": False,
+        "price_inr": 7499,
+        "description": "For solo doctors & small clinics getting started with 24/7 AI reception.",
+        "features": [
+            "500 answered calls / month",
+            "1 connected phone number (BYON)",
+            "1 staff account",
+            "24/7 Hindi & English AI receptionist",
+            "Time-slot & queue/token booking",
+            "Call transcripts & patient CRM",
+        ],
     },
     {
         "key": "growth",
         "name": "Growth",
-        "monthly_call_limit": 3000,
-        "included_numbers": 5,
-        "price_inr": None,  # TODO: set your price (INR / month)
-        "description": "Up to 3,000 answered calls per month.",
+        "monthly_call_limit": 1200,
+        "included_numbers": 2,
+        "included_staff": 5,
+        "whatsapp_reminders": True,
+        "popular": True,
+        "price_inr": 15499,
+        "description": "For busy multi-doctor clinics needing team access, multiple lines, and WhatsApp automation.",
+        "features": [
+            "1,200 answered calls / month",
+            "2 connected phone numbers (BYON)",
+            "Up to 5 staff accounts",
+            "Automated WhatsApp confirmations & 2-hr reminders",
+            "Custom AI prompt & greeting",
+            "Conversion funnel analytics & priority support",
+        ],
     },
     {
         "key": "scale",
-        "name": "Scale",
+        "name": "Custom",
         "monthly_call_limit": 5000,
         "included_numbers": 10,
-        "price_inr": None,  # TODO: set your price (INR / month)
-        "description": "Up to 5,000 answered calls per month.",
+        "included_staff": 25,
+        "whatsapp_reminders": True,
+        "is_custom": True,
+        "price_inr": None,  # Negotiated per client
+        "description": "Tailored call volume, custom integrations, and dedicated onboarding discussed with your team.",
+        "features": [
+            "Custom monthly call allowance",
+            "Custom phone numbers & branches",
+            "Custom staff seats & role permissions",
+            "Custom EMR / HMS API integrations",
+            "Dedicated account manager & SLA",
+        ],
     },
 ]
 
@@ -119,3 +157,13 @@ def included_numbers(subscription_key: Optional[str], override: Optional[int] = 
     if override is not None and override > 0:
         return int(override)
     return int(get_plan(subscription_key).get("included_numbers", 1))
+
+
+def included_staff(subscription_key: Optional[str]) -> int:
+    """Maximum number of staff accounts allowed for the tenant's plan."""
+    return int(get_plan(subscription_key).get("included_staff", 1))
+
+
+def allows_whatsapp_reminders(subscription_key: Optional[str]) -> bool:
+    """True when the tenant's plan includes automated pre-appointment WhatsApp reminders."""
+    return bool(get_plan(subscription_key).get("whatsapp_reminders", False))

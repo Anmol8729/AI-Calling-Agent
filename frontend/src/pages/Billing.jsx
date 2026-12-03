@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CalendarCheck, Clock, Hash, PhoneCall, Users } from "lucide-react";
+import { CalendarCheck, Check, Clock, Hash, PhoneCall, Users } from "lucide-react";
 import api from "../lib/api";
 import StatCard from "../components/StatCard";
 import Modal from "../components/Modal";
@@ -161,19 +161,46 @@ export default function Billing() {
             return (
               <article
                 key={p.key}
-                className={`clarivo-panel flex flex-col p-5 justify-between gap-4 ${isCurrent ? "border-[#007BA7] ring-1 ring-[#007BA7]" : ""}`}
+                className={`clarivo-panel flex flex-col p-5 justify-between gap-4 ${
+                  isCurrent
+                    ? "border-[#007BA7] ring-1 ring-[#007BA7]"
+                    : p.popular
+                      ? "border-[#007BA7]/60"
+                      : ""
+                }`}
               >
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="text-[16px] font-semibold text-[#0F172A] dark:text-[#F5F7FA]">{p.name}</h3>
-                    {isCurrent && <Badge tone="dark">Current</Badge>}
+                    {isCurrent ? (
+                      <Badge tone="dark">Current</Badge>
+                    ) : p.popular ? (
+                      <Badge tone="info">Popular</Badge>
+                    ) : null}
                   </div>
                   <div>
-                    <p className="text-[28px] font-semibold text-[#0F172A] dark:text-[#F5F7FA] tabular-nums tracking-tight leading-[34px]">{nf.format(p.monthly_call_limit)}</p>
-                    <p className="text-[12px] text-[#64748B] dark:text-[#A1A1AA]">calls / month</p>
+                    <p className="text-[28px] font-semibold text-[#0F172A] dark:text-[#F5F7FA] tabular-nums tracking-tight leading-[34px]">
+                      {p.is_custom ? "Custom" : nf.format(p.monthly_call_limit)}
+                    </p>
+                    <p className="text-[12px] text-[#64748B] dark:text-[#A1A1AA]">
+                      {p.is_custom ? "tailored call volume" : "calls / month"}
+                    </p>
                   </div>
-                  <p className="text-[14px] font-semibold text-[#0F172A] dark:text-[#F5F7FA]">{formatPrice(p.price_inr)}</p>
+                  <p className="text-[15px] font-semibold text-[#0F172A] dark:text-[#F5F7FA]">
+                    {formatPrice(p.price_inr)}
+                    {p.price_inr > 0 && <span className="ml-1 text-[11px] font-normal text-[#64748B] dark:text-[#A1A1AA]">+ GST</span>}
+                  </p>
                   {p.description && <p className="text-[12.5px] leading-[18px] text-[#64748B] dark:text-[#A1A1AA]">{p.description}</p>}
+                  {Array.isArray(p.features) && p.features.length > 0 && (
+                    <ul className="mt-1 flex flex-col gap-1.5 border-t border-slate-200/70 dark:border-white/10 pt-3">
+                      {p.features.map((feat) => (
+                        <li key={feat} className="flex items-start gap-2 text-[12px] leading-[17px] text-[#334155] dark:text-[#CBD5E1]">
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#007BA7]" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 {!isCurrent && (
                   <div className="mt-2">
@@ -191,7 +218,7 @@ export default function Billing() {
                         className="w-full"
                         onClick={() => { setNote(""); setRequestPlan(p); }}
                       >
-                        Request upgrade
+                        {p.is_custom ? "Contact us" : "Request upgrade"}
                       </Button>
                     )}
                   </div>

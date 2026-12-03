@@ -1191,6 +1191,26 @@ async def create_staff(
     if clinic_id is None:
         return api_response(success=False, message="No clinic associated with your account", status_code=400)
 
+    from sqlalchemy import func as sa_func
+    from backend.services.plans import included_staff, get_plan
+
+    tenant = (await db.execute(select(Tenant).where(Tenant.id == clinic_id))).scalar_one_or_none()
+    plan_key = tenant.subscription if tenant else "free"
+    staff_cap = included_staff(plan_key)
+    current_staff_count = (await db.execute(
+        select(sa_func.count()).select_from(User).where(User.clinic_id == clinic_id, User.role == "staff")
+    )).scalar() or 0
+    if current_staff_count >= staff_cap:
+        plan_name = get_plan(plan_key)["name"]
+        return api_response(
+            success=False,
+            message=(
+                f"Your {plan_name} plan allows up to {staff_cap} staff account(s). "
+                "Upgrade to Growth for up to 5 staff seats."
+            ),
+            status_code=403,
+        )
+
     existing = (await db.execute(select(User).where(User.email == payload.email))).scalar_one_or_none()
     if existing:
         return api_response(success=False, message="Email already registered", status_code=400)
