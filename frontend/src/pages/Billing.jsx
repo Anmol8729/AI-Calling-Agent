@@ -154,7 +154,7 @@ export default function Billing() {
           to sit above this now lives on the Dashboard, driven by the same
           billingStore — see components/CurrentPlanCard.jsx. */}
       <section>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {plans.map((p) => {
             const isCurrent = p.key === plan.key;
             const canPay = paymentsEnabled && p.price_inr > 0;

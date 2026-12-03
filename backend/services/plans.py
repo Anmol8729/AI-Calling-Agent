@@ -1,44 +1,33 @@
 """
 Subscription plans catalog.
 
-Plans are defined by MONTHLY CALL VOLUME (the product's unit of value):
-    Trial   -> 50 calls / month   (default for new sign-ups)
-    Starter -> 1,000 calls / month
-    Growth  -> 3,000 calls / month
-    Scale   -> 5,000 calls / month
-
-Pricing is intentionally decoupled from the call tiers. Set `price_inr` for each
-plan when you decide your pricing â€” until then it stays None and the dashboard
-shows "Pricing on request". Everything here is editable in one place; no code
-elsewhere hard-codes call limits or prices.
+Clarivo offers 3 commercial plans (no free trial tier):
+    Starter ->   500 calls / month, 1 number, 1 staff   (INR 7,499/mo + GST)
+    Growth  -> 1,200 calls / month, 2 numbers, 5 staff  (INR 15,499/mo + GST)
+    Custom  -> Custom allowance & integrations           (Pricing on request)
 
 Per-tenant override: `tenants.monthly_call_limit` (nullable). When set, it wins
 over the plan's default allowance, so you can give any client a custom allowance
-(e.g. an enterprise deal for 12,000 calls) without adding a new plan.
+without adding a new plan.
 """
 
 from typing import Optional
 
-# The tenant's `subscription` column stores one of these keys. "free" is the
-# default assigned at registration and maps to the Trial tier.
+# Internal fallback state for newly signed-up tenants before plan activation.
+# Not listed in PLANS / list_plans() and grants 0 free call allowance.
+_UNASSIGNED_PLAN = {
+    "key": "free",
+    "name": "No Active Plan",
+    "monthly_call_limit": 0,
+    "included_numbers": 1,
+    "included_staff": 1,
+    "whatsapp_reminders": False,
+    "price_inr": None,
+    "description": "Select Starter, Growth, or Custom to activate your AI receptionist.",
+    "features": [],
+}
+
 PLANS = [
-    {
-        "key": "free",
-        "name": "Trial",
-        "monthly_call_limit": 50,
-        "included_numbers": 1,
-        "included_staff": 1,
-        "whatsapp_reminders": False,
-        "price_inr": 0,  # free trial
-        "description": "Try the AI receptionist with a small monthly allowance.",
-        "features": [
-            "50 answered calls / month",
-            "1 connected phone number (BYON)",
-            "1 staff account",
-            "24/7 Hindi & English AI receptionist",
-            "Call transcripts & patient CRM",
-        ],
-    },
     {
         "key": "starter",
         "name": "Starter",
@@ -97,25 +86,27 @@ PLANS = [
 ]
 
 _PLANS_BY_KEY = {p["key"]: p for p in PLANS}
+_PLANS_BY_KEY[_UNASSIGNED_PLAN["key"]] = _UNASSIGNED_PLAN
+_SELLABLE_KEYS = {p["key"] for p in PLANS}
 
-# Fallback plan when a tenant has an unknown/empty subscription key.
+# Fallback key when a tenant has an unknown/empty or unactivated subscription.
 DEFAULT_PLAN_KEY = "free"
 
 
 def list_plans() -> list:
-    """All plans, in display order (used by the Billing page)."""
+    """All commercial plans, in display order (used by the Billing page)."""
     return PLANS
 
 
 def get_plan(key: Optional[str]) -> dict:
-    """Return the plan for a subscription key, falling back to the Trial plan."""
+    """Return the plan for a subscription key, falling back to the unassigned state."""
     if key and key.strip().lower() in _PLANS_BY_KEY:
         return _PLANS_BY_KEY[key.strip().lower()]
     return _PLANS_BY_KEY[DEFAULT_PLAN_KEY]
 
 
 def is_valid_plan(key: Optional[str]) -> bool:
-    return bool(key) and key.strip().lower() in _PLANS_BY_KEY
+    return bool(key) and key.strip().lower() in _SELLABLE_KEYS
 
 
 def effective_call_limit(subscription_key: Optional[str], override: Optional[int]) -> int:

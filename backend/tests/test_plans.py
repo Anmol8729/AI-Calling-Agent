@@ -39,3 +39,10 @@ def test_create_staff_enforces_plan_staff_limit():
     src = inspect.getsource(auth_routes.create_staff)
     assert "included_staff" in src
     assert "current_staff_count >= staff_cap" in src
+
+
+def test_no_trial_plan_in_catalog():
+    keys = [p["key"] for p in plans.list_plans()]
+    assert keys == ["starter", "growth", "scale"]
+    assert plans.is_valid_plan("free") is False
+    assert plans.effective_call_limit("free", None) == 0
