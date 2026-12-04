@@ -34,7 +34,7 @@ const plans: Plan[] = [
       { title: "Humanized voice", detail: "natural, human-like voice" },
       { title: "Answers 24/7" },
       { title: "1 business phone number" },
-      { title: "Admin + 2 team logins", detail: "two staff members can use the dashboard" },
+      { title: "Admin + 1 staff login", detail: "one staff member can use the dashboard" },
       { title: "Call recordings and written transcripts", detail: "kept for 30 days" },
     ],
     cta: { label: "Buy", href: "#contact" },

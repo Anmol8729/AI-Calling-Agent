@@ -13,15 +13,16 @@ interface SiteConfig {
   developer: { name: string; markSrc: string; url: string }
 }
 
+const APP_URL = (import.meta.env.VITE_APP_URL || "https://app.clarivo.net.in").replace(/\/+$/, "")
+const API_URL = (import.meta.env.VITE_API_URL || "https://api.clarivo.net.in/api").replace(/\/+$/, "")
+
 export const siteConfig: SiteConfig = {
   name: "Clarivo",
   tagline: "From Hello to Resolution",
 
   auth: {
-    /** e.g. "https://app.clarivo.ai/login". Empty → Log in shows as "coming soon". */
-    loginUrl: "",
-    /** e.g. "https://app.clarivo.ai/signup". Empty → Sign up falls back to the contact section. */
-    signupUrl: "",
+    loginUrl: `${APP_URL}/login`,
+    signupUrl: `${APP_URL}/register`,
   },
 
   contact: {
@@ -30,11 +31,10 @@ export const siteConfig: SiteConfig = {
     /** Public phone numbers, shown in the footer with tap-to-call links. */
     phones: ["+91 80813 53242", "+91 79871 01876"],
     /**
-     * POST endpoint for the contact form. Receives JSON:
-     * { name, email, phone, company, message }. Must respond 2xx on success.
-     * Empty → the form validates but clearly states it was not sent.
+     * POST endpoint for the contact form. Connected to Clarivo backend's
+     * /api/public/demo-request so leads appear directly in the Admin Demo Leads tab.
      */
-    formEndpoint: "",
+    formEndpoint: `${API_URL}/public/demo-request`,
     /** POST endpoint for newsletter sign-ups ({ email }). Empty → footer form explains it isn't connected. */
     newsletterEndpoint: "",
   },

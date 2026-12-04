@@ -60,7 +60,13 @@ export function ContactSection() {
     }
     setStatus("submitting")
     try {
-      await postJson(formEndpoint, fields)
+      const note = [fields.company.trim(), fields.message.trim()].filter(Boolean).join(" — ")
+      await postJson(formEndpoint, {
+        name: fields.name.trim(),
+        email: fields.email.trim(),
+        phone: fields.phone.trim(),
+        note: note || undefined,
+      })
       setStatus("sent")
       setFields(empty)
     } catch {
