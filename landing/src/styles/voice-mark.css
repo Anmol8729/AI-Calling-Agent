@@ -1,0 +1,150 @@
+/* Clarivo VoiceMark — ported from the original logo project (src/index.css).
+   Scoped under .vm-* so nothing leaks into the rest of the page.
+   Gradient fills/strokes are set inline in the component (unique ids per instance). */
+
+.vm-stage {
+  position: relative;
+  aspect-ratio: 1;
+  perspective: 1100px;
+}
+
+.vm-stage::before {
+  position: absolute;
+  inset: 12%;
+  content: "";
+  border: 1px solid rgba(26, 135, 255, 0.1);
+  border-radius: 50%;
+  box-shadow: 0 0 90px rgba(0, 148, 255, 0.1), inset 0 0 90px rgba(0, 43, 255, 0.08);
+}
+
+.vm-ambient-glow {
+  position: absolute;
+  inset: 21%;
+  border-radius: 50%;
+  background: #074dff;
+  opacity: 0.15;
+  filter: blur(70px);
+  animation: vmAmbientPulse 4s ease-in-out infinite;
+}
+
+/* Dark backing disc keeps the mark legible over the kinetic grid */
+.vm-backplate {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(7, 11, 20, 0.92) 30%, rgba(7, 11, 20, 0.6) 58%, transparent 72%);
+}
+
+.vm-tilt {
+  position: absolute;
+  inset: 8%;
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out;
+}
+
+.vm-depth {
+  position: absolute;
+  inset: 7%;
+  border-radius: 48%;
+  background: radial-gradient(circle, rgba(10, 145, 255, 0.14), transparent 66%);
+  filter: blur(18px);
+}
+.vm-depth-back { transform: translateZ(-60px) translate(24px, 30px); background: rgba(2, 14, 54, 0.82); }
+.vm-depth-mid { transform: translateZ(-30px) translate(10px, 15px); border: 1px solid rgba(11, 85, 255, 0.2); }
+
+.vm-svg {
+  display: block;
+  overflow: visible;
+}
+.vm-stage .vm-svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 30px 30px rgba(0, 5, 30, 0.65));
+  transform: translateZ(20px);
+}
+
+.vm-shadow {
+  fill: none;
+  stroke: #03133f;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 56;
+  opacity: 0.75;
+}
+
+.vm-ring {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 42;
+}
+.vm-ring-highlight { stroke-width: 8; opacity: 0.8; }
+
+.vm-circuits {
+  fill: rgba(2, 8, 26, 0.93);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 23;
+}
+.vm-circuits .vm-node-core {
+  fill: #031227;
+  stroke: #73ecff;
+  stroke-width: 3;
+  animation: vmNodePulse 2.4s ease-in-out infinite;
+}
+.vm-circuits .vm-data-pulse {
+  fill: #efffff;
+  stroke: #8ef3ff;
+  stroke-width: 2;
+}
+
+.vm-waveform { filter: drop-shadow(0 0 10px rgba(0, 199, 255, 0.6)); }
+.vm-animated .vm-wave-bar { animation: vmVoiceWave 1s ease-in-out var(--bar-delay) infinite alternate; }
+.vm-wave-thread {
+  fill: none;
+  stroke: #75e9ff;
+  stroke-width: 3;
+  opacity: 0.6;
+  stroke-dasharray: 6 12;
+}
+.vm-animated .vm-wave-thread { animation: vmThreadFlow 1.4s linear infinite; }
+
+.vm-handset {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 48;
+  filter: drop-shadow(0 12px 9px rgba(0, 8, 55, 0.8));
+}
+.vm-handset-shine { stroke: #268cff; stroke-width: 5; opacity: 0.65; }
+
+.vm-scanner {
+  opacity: 0.14;
+  transform: translateX(-480px) skewX(-14deg);
+  animation: vmScan 4.5s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+.vm-glass-glint {
+  position: absolute;
+  top: 15%;
+  left: 23%;
+  width: 26%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgba(125, 234, 255, 0.2);
+  filter: blur(24px);
+  transform: rotate(-18deg) translateZ(45px);
+}
+
+@keyframes vmVoiceWave { 0% { transform: scaleY(0.62); } 100% { transform: scaleY(1.08); } }
+@keyframes vmThreadFlow { to { stroke-dashoffset: -36; } }
+@keyframes vmNodePulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes vmScan { 0%, 22% { transform: translateX(-480px) skewX(-14deg); } 68%, 100% { transform: translateX(630px) skewX(-14deg); } }
+@keyframes vmAmbientPulse { 0%, 100% { opacity: 0.12; transform: scale(0.92); } 50% { opacity: 0.23; transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vm-scanner { display: none; }
+  .vm-tilt { transform: none !important; }
+}

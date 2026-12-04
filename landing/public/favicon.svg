@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 14 540 540">
+  <!-- Clarivo mark (same geometry and gradients as the navbar/hero VoiceMark), no wordmark -->
+  <defs>
+    <linearGradient id="blueFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1774ff"/>
+      <stop offset=".46" stop-color="#04dcff"/>
+      <stop offset="1" stop-color="#0870ff"/>
+    </linearGradient>
+    <linearGradient id="deepBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#153fff"/>
+      <stop offset="1" stop-color="#061b7b"/>
+    </linearGradient>
+    <linearGradient id="phoneBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1559f4"/>
+      <stop offset=".55" stop-color="#063dd4"/>
+      <stop offset="1" stop-color="#071c75"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#deepBlue)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M385 422c-45 45-108 70-177 62l-45 37 10-57C82 424 31 327 60 230 94 114 218 45 334 78"/>
+    <path stroke="url(#blueFace)" stroke-width="8" opacity=".8" d="M84 205c42-97 148-145 247-116"/>
+  </g>
+  <g fill="rgba(2,8,26,.93)" stroke="url(#blueFace)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M306 159c45 0 67-14 91-42l21-25"/>
+    <path fill="none" d="M313 173h151"/>
+    <path fill="none" d="M310 186c60 0 73 20 94 62l14 28h55"/>
+    <circle cx="437" cy="71" r="28"/>
+    <circle cx="486" cy="173" r="29"/>
+    <circle cx="499" cy="276" r="29"/>
+    <circle cx="437" cy="71" r="7" fill="#031227" stroke="#73ecff" stroke-width="3"/>
+    <circle cx="486" cy="173" r="7" fill="#031227" stroke="#73ecff" stroke-width="3"/>
+    <circle cx="499" cy="276" r="7" fill="#031227" stroke="#73ecff" stroke-width="3"/>
+  </g>
+  <g fill="url(#blueFace)">
+    <circle cx="138" cy="280" r="11"/>
+    <rect x="170" y="258" width="20" height="44" rx="10"/>
+    <rect x="198" y="238" width="20" height="84" rx="10"/>
+    <rect x="226" y="208" width="20" height="144" rx="10"/>
+    <rect x="254" y="176" width="20" height="208" rx="10"/>
+    <rect x="282" y="226" width="20" height="108" rx="10"/>
+    <rect x="310" y="250" width="20" height="60" rx="10"/>
+    <circle cx="342" cy="280" r="11"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="url(#phoneBlue)" stroke-width="48" d="M323 402c28 26 59 37 91 36 15 0 27-10 36-24l23-36c8-13 5-29-8-37l-27-17c-12-7-27-4-35 7l-17 24c-16-3-32-11-46-23"/>
+    <path stroke="#268cff" stroke-width="5" opacity=".65" d="M411 355c10 8 20 12 31 14"/>
+  </g>
+</svg>

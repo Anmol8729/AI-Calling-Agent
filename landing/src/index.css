@@ -1,0 +1,201 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap");
+@import "tailwindcss";
+@import "./styles/voice-mark.css";
+
+/* ------------------------------------------------------------------
+   Clarivo theme — single source of truth. Exact values, do not tweak.
+   ------------------------------------------------------------------ */
+:root {
+  /* Background */
+  --bg-page: #070b14;
+  --bg-card: #0f1626;
+  --border: #1f2a44;
+
+  /* Brand and logo */
+  --brand-primary: #4c8dff;
+  --brand-wordmark-start: #ffffff;
+  --brand-wordmark-end: #5cc8ff;
+
+  /* Accents */
+  --accent-cta: #2f7bff;
+  --accent-highlight: #22b8f0;
+
+  /* Typography */
+  --text-heading: #f1f5fb;
+  --text-body: #a3aec2;
+  --text-muted: #4b5563; /* 2.6:1 on page bg — decorative use only, never body text */
+
+  /* Status */
+  --status-success: #22c55e;
+  --status-success-bg: #0b2e1a;
+  --status-error: #f87171; /* not in the brand palette; used only for form errors (6.5:1 on card) */
+
+  --nav-height: 72px;
+}
+
+/* Expose tokens to Tailwind utilities (bg-page, text-heading, border-line …)
+   and map the shadcn semantic names onto the same values. */
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-card: var(--bg-card);
+  --color-line: var(--border);
+  --color-brand: var(--brand-primary);
+  --color-wordmark-start: var(--brand-wordmark-start);
+  --color-wordmark-end: var(--brand-wordmark-end);
+  --color-cta: var(--accent-cta);
+  --color-highlight: var(--accent-highlight);
+  --color-heading: var(--text-heading);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-success: var(--status-success);
+  --color-success-bg: var(--status-success-bg);
+  --color-error: var(--status-error);
+
+  /* shadcn names */
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-heading);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--accent-highlight);
+  --color-primary: var(--accent-cta);
+  --color-primary-foreground: var(--bg-page);
+  --color-muted-foreground: var(--text-body);
+  --color-card-foreground: var(--text-heading);
+  --color-destructive: var(--status-error);
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-footer-wave: footer-wave 18s linear infinite alternate;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes footer-wave {
+    from { transform: translateX(0); }
+    to { transform: translateX(-25%); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--nav-height);
+    /* scroll-reveal elements start offset sideways; never let that create a horizontal scroll */
+    overflow-x: clip;
+    background: var(--bg-page);
+    color-scheme: dark;
+  }
+  body {
+    min-width: 320px;
+    background: var(--bg-page);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    color: var(--text-heading);
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent-cta) 45%, transparent);
+    color: var(--text-heading);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent-highlight);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .wordmark {
+    background: linear-gradient(100deg, var(--brand-wordmark-start) 10%, var(--brand-wordmark-end) 90%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    background: color-mix(in srgb, var(--bg-card) 62%, transparent);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--accent-highlight);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: var(--accent-highlight);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll reveal — elements with [data-reveal] start hidden only once
+   useScrollReveal() has added .reveal-ready (see src/lib/reveal.ts).
+   ------------------------------------------------------------------ */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+}
+/* the reveal transition only applies while animating; [data-done] hands control back to the element */
+.reveal-ready [data-reveal]:not([data-done]) {
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal="up"] { transform: translateY(56px); filter: blur(8px); }
+.reveal-ready [data-reveal="left"] { transform: translateX(-72px); filter: blur(8px); }
+.reveal-ready [data-reveal="right"] { transform: translateX(72px); filter: blur(8px); }
+.reveal-ready [data-reveal="zoom"] { transform: translateY(64px) scale(0.86); filter: blur(10px); }
+.reveal-ready [data-reveal="flip"] { transform: perspective(1200px) translateY(80px) rotateX(28deg); transform-origin: 50% 0; }
+.reveal-ready [data-reveal="tilt"] { transform: perspective(1200px) translateX(90px) rotateY(-18deg); filter: blur(6px); }
+.reveal-ready [data-reveal="mask"] { transform: translateY(36px); clip-path: inset(0 0 100% 0); }
+.reveal-ready [data-reveal="pop"] { transform: scale(0.3); }
+.reveal-ready [data-reveal="chat-left"] { transform: translateX(-28px) scale(0.85); transform-origin: 0 100%; }
+.reveal-ready [data-reveal="chat-right"] { transform: translateX(28px) scale(0.85); transform-origin: 100% 100%; }
+.reveal-ready [data-reveal="line-x"],
+.reveal-ready [data-reveal="line-y"] { opacity: 1; }
+/* per-kind timing — same specificity as the base transition rule above, so these win by order */
+.reveal-ready [data-reveal="pop"]:not([data-done]) {
+  transition-timing-function: ease-out, cubic-bezier(0.34, 1.7, 0.5, 1), ease-out, ease-out;
+}
+.reveal-ready [data-reveal="chat-left"]:not([data-done]),
+.reveal-ready [data-reveal="chat-right"]:not([data-done]) {
+  transition-timing-function: ease-out, cubic-bezier(0.34, 1.56, 0.64, 1), ease-out, ease-out;
+}
+.reveal-ready [data-reveal="line-x"]:not([data-done]),
+.reveal-ready [data-reveal="line-y"]:not([data-done]) {
+  transition-duration: 0s, 1.8s, 0s, 0s;
+}
+.reveal-ready [data-reveal="line-x"] { transform: scaleX(0); transform-origin: 0 50%; }
+.reveal-ready [data-reveal="line-y"] { transform: scaleY(0); transform-origin: 50% 0; }
+.reveal-ready [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
