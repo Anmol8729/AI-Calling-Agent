@@ -62,16 +62,28 @@ def _is_secure_cookie_env() -> bool:
     return (settings.ENV or "").strip().lower() in ("production", "prod", "staging")
 
 
-def _set_admin_cookies(response: Response, token: str) -> str:
+def _is_https_request(request: Optional[Request] = None) -> bool:
+    if _is_secure_cookie_env():
+        return True
+    if request is not None:
+        proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+        origin = (request.headers.get("origin") or "").strip().lower()
+        if proto == "https" or origin.startswith("https://") or request.url.scheme == "https":
+            return True
+    return False
+
+
+def _set_admin_cookies(response: Response, token: str, request: Optional[Request] = None) -> str:
     csrf_token = secrets.token_urlsafe(24)
-    secure = _is_secure_cookie_env()
+    secure = _is_https_request(request)
+    samesite = "none" if secure else "lax"
     max_age = max(60, int(settings.ADMIN_SESSION_IDLE_MINUTES) * 60)
     response.set_cookie(
         key=_ADMIN_COOKIE_NAME,
         value=token,
         httponly=True,
         secure=secure,
-        samesite="lax",
+        samesite=samesite,
         path="/",
         max_age=max_age,
     )
@@ -80,16 +92,18 @@ def _set_admin_cookies(response: Response, token: str) -> str:
         value=csrf_token,
         httponly=False,
         secure=secure,
-        samesite="lax",
+        samesite=samesite,
         path="/",
         max_age=max_age,
     )
     return csrf_token
 
 
-def _clear_admin_cookies(response: Response) -> None:
-    response.delete_cookie(key=_ADMIN_COOKIE_NAME, path="/")
-    response.delete_cookie(key=_CSRF_COOKIE_NAME, path="/")
+def _clear_admin_cookies(response: Response, request: Optional[Request] = None) -> None:
+    secure = _is_https_request(request)
+    samesite = "none" if secure else "lax"
+    response.delete_cookie(key=_ADMIN_COOKIE_NAME, path="/", secure=secure, samesite=samesite)
+    response.delete_cookie(key=_CSRF_COOKIE_NAME, path="/", secure=secure, samesite=samesite)
 
 
 async def get_current_user(
@@ -666,7 +680,7 @@ async def google_sign_in(
         "is_new_account": created,
     }
     if admin_user:
-        csrf_token = _set_admin_cookies(response, access_token)
+        csrf_token = _set_admin_cookies(response, access_token, request=request)
         resp_data["cookie_auth"] = True
         resp_data["csrf_token"] = csrf_token
     else:
@@ -902,7 +916,7 @@ async def login(request: Request, response: Response, payload: UserLogin, db: As
     }
     if admin_user:
         # Admin session token is placed strictly in an HttpOnly cookie (never localStorage).
-        csrf_token = _set_admin_cookies(response, access_token)
+        csrf_token = _set_admin_cookies(response, access_token, request=request)
         response_data["cookie_auth"] = True
         response_data["csrf_token"] = csrf_token
     else:
@@ -950,7 +964,7 @@ async def logout(
         await audit.record(
             "auth.logout", actor=current_user, target_type="user", target_id=user.id, request=request,
         )
-    _clear_admin_cookies(response)
+    _clear_admin_cookies(response, request=request)
     return api_response(success=True, message="Signed out successfully.")
 
 
