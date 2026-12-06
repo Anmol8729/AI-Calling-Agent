@@ -7,6 +7,11 @@ import api from "../lib/api";
 function adoptSession(set, data) {
   const safeUser = { ...data };
   delete safeUser.access_token;
+  delete safeUser.csrf_token;
+
+  if (data.csrf_token && typeof sessionStorage !== "undefined") {
+    sessionStorage.setItem("clarivo_csrf", data.csrf_token);
+  }
 
   if (data.cookie_auth || data.is_superadmin) {
     // Admin session tokens live strictly in HttpOnly cookies, never in localStorage.
@@ -152,6 +157,9 @@ export const useAuthStore = create((set) => ({
     }
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.removeItem("clarivo_csrf");
+    }
     set({ token: null, user: null, isAuthenticated: false });
   }
 }));

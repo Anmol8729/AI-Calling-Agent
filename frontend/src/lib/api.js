@@ -33,7 +33,9 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  const csrf = readCookie("clarivo_csrf_token");
+  const csrf =
+    readCookie("clarivo_csrf_token") ||
+    (typeof sessionStorage !== "undefined" ? sessionStorage.getItem("clarivo_csrf") : null);
   if (csrf) {
     config.headers["X-CSRF-Token"] = csrf;
   }

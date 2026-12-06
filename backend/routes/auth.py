@@ -666,8 +666,9 @@ async def google_sign_in(
         "is_new_account": created,
     }
     if admin_user:
-        _set_admin_cookies(response, access_token)
+        csrf_token = _set_admin_cookies(response, access_token)
         resp_data["cookie_auth"] = True
+        resp_data["csrf_token"] = csrf_token
     else:
         resp_data["access_token"] = access_token
         resp_data["token_type"] = "bearer"
@@ -901,8 +902,9 @@ async def login(request: Request, response: Response, payload: UserLogin, db: As
     }
     if admin_user:
         # Admin session token is placed strictly in an HttpOnly cookie (never localStorage).
-        _set_admin_cookies(response, access_token)
+        csrf_token = _set_admin_cookies(response, access_token)
         response_data["cookie_auth"] = True
+        response_data["csrf_token"] = csrf_token
     else:
         response_data["access_token"] = access_token
         response_data["token_type"] = "bearer"
